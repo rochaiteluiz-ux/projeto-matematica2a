@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Análise Combinatória</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --border-color: #30363d;
+            --text-color: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-color: #58a6ff;
+            --accent-hover: #1f6feb;
+            --success-color: #238636;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+
+        .formula-card {
+            background-color: rgba(88, 166, 255, 0.1);
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+        }
+
+        .formula-card h3 {
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .formula-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .formula-list {
+            margin-top: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #ffffff;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        button.btn-calc {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--success-color);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button.btn-calc:hover {
+            background-color: #2ea44f;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: rgba(35, 134, 54, 0.1);
+            border: 1px dashed var(--success-color);
+            border-radius: 6px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-box h2 {
+            color: #ffffff;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #56d364;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Análise Combinatória</h1>
+
+        <!-- Card de Fórmulas -->
+        <div class="formula-card">
+            <h3>Resumo das Fórmulas</h3>
+            <p>Selecione a operação desejada abaixo para calcular subconjuntos ou ordenações de elementos:</p>
+            <div class="formula-list" id="formula-text">
+                Arranjo: A(n, p) = n! / (n - p)!
+            </div>
+        </div>
+
+        <!-- Abas de Seleção -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('arranjo')">Arranjo</button>
+            <button class="tab-btn" onclick="switchTab('permutacao')">Permutação</button>
+            <button class="tab-btn" onclick="switchTab('combinacao')">Combinação</button>
+        </div>
+
+        <!-- Campos de Entrada -->
+        <div class="input-group">
+            <label id="label-n" for="input-n">Número Total de Elementos (n):</label>
+            <input type="number" id="input-n" min="0" placeholder="Ex: 5">
+        </div>
+
+        <div class="input-group" id="group-p">
+            <label for="input-p">Elementos por Grupo (p):</label>
+            <input type="number" id="input-p" min="0" placeholder="Ex: 3">
+        </div>
+
+        <!-- Botão Calcular -->
+        <button class="btn-calc" onclick="calcular()">Calcular Resultado</button>
+
+        <!-- Exibição do Resultado -->
+        <div class="result-box" id="result-box">
+            <h2 id="result-title">Resultado do Arranjo:</h2>
+            <div class="result-value" id="result-value">0</div>
+        </div>
+    </div>
+
+    <script>
+        let currentType = 'arranjo';
+
+        function switchTab(type) {
+            currentType = type;
+            
+            // Atualiza visual das abas
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Esconde ou mostra o campo 'p' baseado no tipo
+            const groupP = document.getElementById('group-p');
+            const formulaText = document.getElementById('formula-text');
+            const labelN = document.getElementById('label-n');
+
+            if (type === 'permutacao') {
+                groupP.style.display = 'none';
+                labelN.innerText = 'Número de Elementos (n):';
+                formulaText.innerText = 'Permutação: P(n) = n!';
+            } else if (type === 'arranjo') {
+                groupP.style.display = 'block';
+                labelN.innerText = 'Número Total de Elementos (n):';
+                formulaText.innerText = 'Arranjo: A(n, p) = n! / (n - p)!';
+            } else if (type === 'combinacao') {
+                groupP.style.display = 'block';
+                labelN.innerText = 'Número Total de Elementos (n):';
+                formulaText.innerText = 'Combinação: C(n, p) = n! / (p! * (n - p)!)';
+            }
+
+            // Limpa o resultado anterior ao trocar de aba
+            document.getElementById('result-box').style.display = 'none';
+        }
+
+        // Função para calcular o fatorial
+        function fatorial(num) {
+            if (num < 0) return 0;
+            if (num === 0 || num === 1) return 1;
+            let resultado = 1;
+            for (let i = num; i > 1; i--) {
+                resultado *= i;
+            }
+            return resultado;
+        }
+
+        function calcular() {
+            const n = parseInt(document.getElementById('input-n').value);
+            const p = parseInt(document.getElementById('input-p').value);
+            let resultado = 0;
+            let titulo = '';
+
+            if (isNaN(n) || n < 0) {
+                alert('Por favor, insira um valor válido para n.');
+                return;
+            }
+
+            if (currentType !== 'permutacao' && (isNaN(p) || p < 0)) {
+                alert('Por favor, insira um valor válido para p.');
+                return;
+            }
+
+            if (currentType !== 'permutacao' && p > n) {
+                alert('O valor de (p) não pode ser maior que o valor de (n).');
+                return;
+            }
+
+            // Lógica Matemática
+            if (currentType === 'arranjo') {
+                resultado = fatorial(n) / fatorial(n - p);
+                titulo = 'Resultado do Arranjo A(' + n + ', ' + p + '):';
+            } else if (currentType === 'permutacao') {
+                resultado = fatorial(n);
+                titulo = 'Resultado da Permutação P(' + n + '):';
+            } else if (currentType === 'combinacao') {
+                resultado = fatorial(n) / (fatorial(p) * fatorial(n - p));
+                titulo = 'Resultado da Combinação C(' + n + ', ' + p + '):';
+            }
+
+            // Exibe os dados na tela
+            document.getElementById('result-title').innerText = titulo;
+            document.getElementById('result-value').innerText = resultado.toLocaleString('pt-BR');
+            document.getElementById('result-box').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
